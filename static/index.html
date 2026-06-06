@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RecordMusic</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="scene idle">
+    <!-- wooden plinth -->
+    <div class="player">
+      <div class="led"></div>
+
+      <div class="deck">
+        <!-- brushed-metal platter -->
+        <div class="platter">
+          <div class="strobe"></div>
+
+          <!-- spinning vinyl -->
+          <div id="record" class="record">
+            <div class="grooves"></div>
+            <div class="label">
+              <img id="art" class="art" alt="" />
+              <div id="art-fallback" class="art-fallback">♪</div>
+              <div class="spindle"></div>
+            </div>
+          </div>
+
+          <!-- fixed light reflection (does not spin) -->
+          <div class="shine"></div>
+        </div>
+
+        <!-- tonearm assembly -->
+        <div id="tonearm" class="tonearm">
+          <div class="tonearm-weight"></div>
+          <div class="tonearm-pivot"></div>
+          <div class="arm">
+            <div class="tonearm-head"></div>
+          </div>
+        </div>
+        <div class="arm-rest"></div>
+      </div>
+
+      <!-- volume fader (right side) -->
+      <div class="volume">
+        <div class="vol-icon">🔊</div>
+        <div id="vol-rail" class="vol-rail">
+          <div id="vol-fill" class="vol-fill"></div>
+          <div id="vol-knob" class="vol-knob"></div>
+        </div>
+      </div>
+
+      <!-- nameplate: title + artist -->
+      <div class="nowplaying">
+        <div id="title" class="title">Nothing playing</div>
+        <div id="artist" class="artist">Start a song on your device</div>
+        <div class="progress"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <!-- control plate -->
+      <div class="controls">
+        <button id="prev" class="btn btn-skip" aria-label="Previous">
+          <span class="icon">⏮</span>
+        </button>
+        <button id="playpause" class="btn btn-play" aria-label="Play / Pause">
+          <span id="pp-icon" class="icon">▶</span>
+        </button>
+        <button id="next" class="btn btn-skip" aria-label="Next">
+          <span class="icon">⏭</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

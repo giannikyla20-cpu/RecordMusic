@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd *)",
+      "Bash(python3 -c \"import gi; gi.require_version\\('Gtk','3.0'\\); gi.require_version\\('WebKit2','4.1'\\); from gi.repository import Gtk, WebKit2; print\\('OK gtk3+webkit2 4.1'\\)\")",
+      "Bash(python3 -c \"import gi; gi.require_version\\('Gtk','4.0'\\); gi.require_version\\('WebKit','6.0'\\); from gi.repository import Gtk, WebKit; print\\('OK gtk4+webkit6'\\)\")",
+      "Bash(timeout 4 python3 recordmusic.py)",
+      "Bash(echo \"--- exit status: $? \\(124 = timed out = window stayed open OK\\) ---\")",
+      "Bash(./install.sh *)",
+      "Bash(desktop-file-validate ~/.local/share/applications/recordmusic.desktop)",
+      "Bash(playerctl -l)",
+      "Bash(playerctl status *)",
+      "Bash(playerctl metadata *)",
+      "Bash(playerctl -p plasma-browser-integration metadata --format '{{status}}|{{title}}|{{artist}}')",
+      "Read(//tmp/**)",
+      "Bash(echo \"exit: $? \\(124=stayed open OK\\)\")",
+      "Bash(python3 -m py_compile recordmusic.py)",
+      "Bash(ps -eo pid,etime,cmd)",
+      "Bash(kill 138678)",
+      "Bash(nohup python3 recordmusic.py)",
+      "Bash(curl -s -D - -o /dev/null http://127.0.0.1:8771/static/style.css)",
+      "Bash(curl -s http://127.0.0.1:8771/static/style.css)",
+      "Bash(pkill -f \"recordmusic.py\")",
+      "Bash(disown)",
+      "Bash(curl -s http://127.0.0.1:8771/api/status)",
+      "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);print\\('player=',d.get\\('player'\\),'playing=',d.get\\('playing'\\),'art?',bool\\(d.get\\('artUrl'\\)\\),'title=',d.get\\('title'\\)\\)\")",
+      "Bash(playerctl -p plasma-browser-integration metadata --format '{{title}}')",
+      "Bash(echo \"title now: $\\(playerctl -p plasma-browser-integration metadata --format '{{title}}'\\)\")",
+      "Bash(playerctl -p plasma-browser-integration metadata --format '{{mpris:artUrl}}')",
+      "Bash(playerctl -p plasma-browser-integration pause)",
+      "Bash(playerctl -p plasma-browser-integration status)",
+      "Bash(playerctl -p plasma-browser-integration play)",
+      "Bash(python3 -c \"import sys,json;d=json.load\\(sys.stdin\\);print\\('playing=',d.get\\('playing'\\),'vol=',d.get\\('volume'\\),'art?',bool\\(d.get\\('artUrl'\\)\\),'title=',d.get\\('title'\\)\\)\")",
+      "Bash(fc-list)",
+      "Bash(fc-list : family)",
+      "Bash(curl -s -o /dev/null -w \"index=%{http_code} \" http://127.0.0.1:8771/)",
+      "Bash(curl -s -o /dev/null -w \"ttf=%{http_code}\\\\n\" http://127.0.0.1:8771/static/PressStart2P.ttf)"
+    ]
+  }
+}

@@ -1,0 +1,387 @@
+/* ============================================================
+   RecordMusic — retro pixel-art record player (pastel)
+   Flat pastel surfaces · black outlines · hard pixel shadows
+   ============================================================ */
+
+@font-face {
+  font-family: "PressStart";
+  src: url("/static/PressStart2P.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* album-tinted pastel (animatable so it morphs between songs) */
+@property --p-h { syntax: "<number>"; inherits: true; initial-value: 250; }
+@property --p-s { syntax: "<percentage>"; inherits: true; initial-value: 40%; }
+
+:root {
+  --p-h: 250;
+  --p-s: 40%;
+  --ink: #1a1622;            /* near-black pixel outline */
+  --accent: #cdbff0;
+
+  /* pastel shade ramp from the album color */
+  --face:    hsl(var(--p-h), var(--p-s), 82%);
+  --face-lt: hsl(var(--p-h), var(--p-s), 92%);
+  --face-dk: hsl(var(--p-h), var(--p-s), 66%);
+  --edge:    hsl(var(--p-h), var(--p-s), 52%);
+  --deck:    hsl(var(--p-h), var(--p-s), 74%);
+  --bg:      hsl(var(--p-h), 26%, 15%);
+
+  transition: --p-h 0.7s ease, --p-s 0.7s ease;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: "PressStart", "Courier New", monospace;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+  image-rendering: pixelated;
+}
+
+body { background: var(--bg); }
+
+/* CRT scanlines overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+.scene {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vmin;
+}
+
+/* ============================================================
+   Plinth — raised pixel panel
+   ============================================================ */
+.player {
+  position: relative;
+  width: min(95vw, 95vh);
+  height: min(95vw, 95vh);
+  padding: 7% 7% 6%;
+  display: flex;
+  flex-direction: column;
+  background: var(--face);
+  border: 5px solid var(--ink);
+  box-shadow:
+    inset 5px 5px 0 var(--face-lt),
+    inset -6px -6px 0 var(--face-dk),
+    10px 12px 0 rgba(0,0,0,0.35);
+}
+
+/* power LED — pixel square */
+.led {
+  position: absolute;
+  top: 4.5%;
+  left: 6%;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+}
+
+/* ============================================================
+   Deck + platter
+   ============================================================ */
+.deck {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.deck::before { content: none; }   /* drop the old "well" */
+
+.platter {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  border-radius: 50%;
+  background: var(--deck);
+  border: 5px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 6px var(--face-lt),
+    inset 0 0 0 10px var(--edge),
+    6px 8px 0 rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.strobe { display: none; }   /* not part of the pixel look */
+
+/* ---- vinyl record (spins) ---- */
+.record {
+  position: relative;
+  height: 84%;
+  aspect-ratio: 1 / 1;
+  max-width: 84%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle at center,
+      #15151b 0px, #15151b 5px,
+      #2a2a34 5px, #2a2a34 7px);
+  border: 5px solid var(--ink);
+  box-shadow: inset 0 0 0 4px #0b0b10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: spin 1.8s steps(24) infinite;   /* stepped = pixel-ish spin */
+  animation-play-state: paused;
+}
+.record.spinning { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.grooves { display: none; }
+.shine { display: none; }
+
+/* ---- center label (album art) ---- */
+.label {
+  position: relative;
+  width: 40%;
+  height: 40%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--face-dk);
+  border: 4px solid var(--ink);
+  box-shadow: inset 2px 2px 0 var(--face-lt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  image-rendering: pixelated;   /* blocky retro cover */
+}
+.label.has-art .art { display: block; }
+.label.has-art .art-fallback { display: none; }
+.art-fallback {
+  font-family: "Courier New", monospace;
+  font-size: clamp(18px, 4.5vmin, 34px);
+  color: var(--ink);
+  line-height: 1;
+}
+.spindle {
+  position: absolute;
+  width: 10%;
+  height: 10%;
+  min-width: 7px;
+  min-height: 7px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  z-index: 3;
+}
+
+/* ============================================================
+   Tonearm (flat pixel)
+   ============================================================ */
+.tonearm {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  width: 46%;
+  height: 46%;
+  transform-origin: top right;
+  transform: rotate(18deg);
+  transition: transform 0.5s steps(6);
+  z-index: 5;
+  pointer-events: none;
+}
+.tonearm.down { transform: rotate(0deg); }
+
+.tonearm-pivot {
+  position: absolute;
+  top: -7%; right: -7%;
+  width: 24%; height: 24%;
+  background: #fff;
+  border: 4px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  z-index: 2;
+}
+.tonearm-weight {
+  position: absolute;
+  top: -20%; right: -18%;
+  width: 16%; height: 16%;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+}
+.arm {
+  position: absolute;
+  top: 4%; right: 4%;
+  width: 98%; height: 8%;
+  transform-origin: right center;
+  transform: rotate(-26deg);
+  background: #e9e9f0;
+  border: 3px solid var(--ink);
+}
+.tonearm-head {
+  position: absolute;
+  left: -8%; top: -60%;
+  width: 18%; height: 220%;
+  background: var(--ink);
+  border: 2px solid var(--ink);
+}
+.tonearm-head::after { content: none; }
+
+.arm-rest {
+  position: absolute;
+  top: 52%; right: 7%;
+  width: 4%; height: 9%;
+  background: #fff;
+  border: 3px solid var(--ink);
+  z-index: 4;
+}
+
+/* ============================================================
+   Volume fader (right side) — WHITE
+   ============================================================ */
+.volume {
+  position: absolute;
+  right: 1.6%;
+  top: 26%;
+  height: 56%;
+  width: 11%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  z-index: 6;
+}
+.vol-icon {
+  font-family: "Courier New", monospace;
+  font-size: clamp(11px, 2.2vmin, 15px);
+  color: var(--ink);
+}
+.vol-rail {
+  position: relative;
+  flex: 1;
+  width: 14px;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  cursor: pointer;
+  touch-action: none;
+}
+.vol-fill {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 100%;
+  background: #ffffff;
+  pointer-events: none;
+}
+.vol-knob {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translate(-50%, 50%);
+  width: clamp(24px, 6vmin, 34px);
+  height: clamp(12px, 3vmin, 18px);
+  background: #ffffff;
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  pointer-events: none;
+}
+
+/* ============================================================
+   Nameplate
+   ============================================================ */
+.nowplaying { text-align: center; margin: 4% 0 3%; }
+.title {
+  font-size: clamp(8px, 1.9vmin, 13px);
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.artist {
+  font-size: clamp(6px, 1.4vmin, 9px);
+  line-height: 1.6;
+  color: var(--ink);
+  opacity: 0.7;
+  margin-top: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* progress bar — WHITE fill */
+.progress {
+  margin: 11px auto 0;
+  width: 70%;
+  height: 12px;
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ffffff;
+  transition: width 0.4s steps(8);
+}
+
+/* ============================================================
+   Buttons — pixel-beveled pastel
+   ============================================================ */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7%;
+  padding-top: 2%;
+}
+
+.btn {
+  font-family: "Courier New", monospace;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: var(--face);
+  border: 4px solid var(--ink);
+  box-shadow:
+    inset 3px 3px 0 var(--face-lt),
+    inset -3px -3px 0 var(--face-dk),
+    5px 5px 0 rgba(0,0,0,0.3);
+  transition: none;
+}
+.btn .icon { line-height: 1; pointer-events: none; }
+
+.btn-skip { width: clamp(44px, 12vmin, 62px); height: clamp(44px, 12vmin, 62px); }
+.btn-skip .icon { font-size: clamp(15px, 4vmin, 22px); }
+
+.btn-play {
+  width: clamp(58px, 16vmin, 86px);
+  height: clamp(58px, 16vmin, 86px);
+  background: var(--accent);
+  box-shadow:
+    inset 3px 3px 0 hsl(var(--p-h), var(--p-s), 94%),
+    inset -3px -3px 0 hsl(var(--p-h), var(--p-s), 70%),
+    5px 5px 0 rgba(0,0,0,0.3);
+}
+.btn-play .icon { font-size: clamp(24px, 7vmin, 36px); margin-left: 3px; }
+.btn-play.playing .icon { margin-left: 0; }
+
+.btn:active {
+  transform: translate(5px, 5px);
+  box-shadow:
+    inset 3px 3px 0 var(--face-dk),
+    inset -3px -3px 0 var(--face-lt);
+}
